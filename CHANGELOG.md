@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.53.13] - 2026-11-14
+
+### Changes
+* chore(release): v1.53.12 (eb4192e)
+
+
 ## [1.53.12] - 2026-11-14
 
 ### Changes

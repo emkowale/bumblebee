@@ -346,8 +346,7 @@ fi
 if [[ "$GIT_OK" -eq 1 ]]; then
   step "Committing & tagging"
   if git rev-parse --verify HEAD >/dev/null 2>&1; then
-    git add "$MAIN_PATH"
-    git add "$CHANGELOG"
+    git add -A -- . ':!artifacts' ':!package'
   else
     git add -A
   fi
