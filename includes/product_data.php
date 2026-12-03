@@ -74,17 +74,17 @@ function bb_render_bumblebee_product_tab(){
   }
   $vendor_code = (string) get_post_meta($post->ID, 'Vendor Code', true);
   $vendor_parts = bb_parse_vendor_code($vendor_code);
+  $selected_production = function_exists('bumblebee_production_methods')
+    ? bumblebee_production_methods($production)
+    : array_values(array_filter(array_map('trim', explode(',', $production)), 'strlen'));
   ?>
   <div id="bb_bumblebee_product_data" class="panel woocommerce_options_panel bb-bumblebee-panel">
     <div class="options_group">
       <p class="form-field">
         <label for="bb_production">Production</label>
-        <select id="bb_production" name="bb_production">
-          <option value="">— Select —</option>
-          <?php foreach (function_exists('bumblebee_production_options') ? bumblebee_production_options() : ['DTG', 'DTF', 'Screen Print', 'Embroidery', 'UV', 'Fulfill'] as $opt): ?>
-            <option value="<?php echo esc_attr($opt); ?>" <?php selected($production, $opt); ?>><?php echo esc_html($opt); ?></option>
-          <?php endforeach; ?>
-        </select>
+        <?php foreach (function_exists('bumblebee_production_options') ? bumblebee_production_options() : ['Screen Print', 'DTG', 'Embroidery', 'DTF', 'Cut Vinyl', 'UV', 'Fulfill'] as $opt): ?>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0 14px 6px 0"><input type="checkbox" name="bb_production[]" value="<?php echo esc_attr($opt); ?>" <?php checked(in_array($opt, $selected_production, true)); ?>> <?php echo esc_html($opt); ?></label>
+        <?php endforeach; ?>
       </p>
 
 
@@ -149,7 +149,14 @@ add_action('woocommerce_product_data_panels', 'bb_render_bumblebee_product_tab')
 
 add_action('woocommerce_process_product_meta', function($post_id){
   if (!current_user_can('manage_woocommerce')) return;
-  $production = isset($_POST['bb_production']) ? sanitize_text_field(wp_unslash($_POST['bb_production'])) : '';
+  $production_raw = isset($_POST['bb_production']) ? wp_unslash($_POST['bb_production']) : [];
+  if (!is_array($production_raw)) $production_raw = [$production_raw];
+  $production_options = function_exists('bumblebee_production_options') ? bumblebee_production_options() : ['Screen Print', 'DTG', 'Embroidery', 'DTF', 'Cut Vinyl', 'UV', 'Fulfill'];
+  $production_methods = array_values(array_unique(array_filter(array_map(function($method) use ($production_options) {
+    $method = sanitize_text_field((string) $method);
+    return in_array($method, $production_options, true) ? $method : '';
+  }, $production_raw), 'strlen')));
+  $production = implode(', ', $production_methods);
   $vendor_name = isset($_POST['bb_vendor_name']) ? bb_decode_entity_text((string) wp_unslash($_POST['bb_vendor_name'])) : '';
   $vendor_item = isset($_POST['bb_vendor_item']) ? bb_decode_entity_text((string) wp_unslash($_POST['bb_vendor_item'])) : '';
   $existing_vendor_code = (string) get_post_meta($post_id, 'Vendor Code', true);

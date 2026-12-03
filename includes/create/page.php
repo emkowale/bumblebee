@@ -144,12 +144,25 @@ function bumblebee_render_create_page(){
     <tr>
       <th><label for="bb_production">Production</label></th>
       <td>
-        <select id="bb_production" required>
-          <option value="">— Select —</option>
-          <?php foreach (function_exists('bumblebee_production_options') ? bumblebee_production_options() : ['DTG', 'DTF', 'Screen Print', 'Embroidery', 'UV', 'Fulfill'] as $bb_production_option): ?>
-            <option><?php echo esc_html($bb_production_option); ?></option>
-          <?php endforeach; ?>
-        </select>
+        <?php
+          $bb_production_options = function_exists('bumblebee_production_options')
+            ? bumblebee_production_options()
+            : ['DTG', 'DTF', 'Screen Print', 'Embroidery', 'Cut Vinyl', 'UV', 'Fulfill'];
+        ?>
+        <details class="bb-production-dropdown" data-bb-production>
+          <summary aria-label="Production methods">None selected</summary>
+          <input type="hidden" id="bb_production" value="" required data-bb-production-value>
+          <div>
+            <?php foreach ($bb_production_options as $bb_production_option): ?>
+              <label><input type="checkbox" value="<?php echo esc_attr($bb_production_option); ?>" data-bb-production-option> <?php echo esc_html($bb_production_option); ?></label>
+            <?php endforeach; ?>
+            <?php foreach (['Cut Vinyl', 'UV'] as $bb_production_option): ?>
+              <?php if (!in_array($bb_production_option, $bb_production_options, true)): ?>
+                <label><input type="checkbox" value="<?php echo esc_attr($bb_production_option); ?>" data-bb-production-option> <?php echo esc_html($bb_production_option); ?></label>
+              <?php endif; ?>
+            <?php endforeach; ?>
+          </div>
+        </details>
         <div class="bb-inline-error" data-for="bb_production"></div>
       </td>
     </tr>

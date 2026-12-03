@@ -56,7 +56,11 @@ function bumblebee_attachment_extension_from_id(int $attachment_id): string {
 }
 
 function bumblebee_production_options(): array {
-  return ['DTG', 'DTF', 'Screen Print', 'Embroidery', 'UV', 'Fulfill'];
+  return ['Screen Print', 'DTG', 'Embroidery', 'DTF', 'Cut Vinyl', 'UV', 'Fulfill'];
+}
+
+function bumblebee_production_methods(string $production): array {
+  return array_values(array_unique(array_filter(array_map('trim', explode(',', $production)), 'strlen')));
 }
 
 function bumblebee_normalize_production_name(string $production): string {
@@ -64,11 +68,17 @@ function bumblebee_normalize_production_name(string $production): string {
 }
 
 function bumblebee_is_fulfill_production(string $production): bool {
-  return bumblebee_normalize_production_name($production) === 'fulfill';
+  foreach (bumblebee_production_methods($production) as $method) {
+    if (bumblebee_normalize_production_name($method) === 'fulfill') return true;
+  }
+  return false;
 }
 
 function bumblebee_is_screen_print_production(string $production): bool {
-  return bumblebee_normalize_production_name($production) === 'screen print';
+  foreach (bumblebee_production_methods($production) as $method) {
+    if (bumblebee_normalize_production_name($method) === 'screen print') return true;
+  }
+  return false;
 }
 
 function bumblebee_allowed_original_art_extensions(string $production): array {
@@ -474,7 +484,15 @@ function bumblebee_parse_create_request(): array {
   $color_data = bumblebee_parse_colors( isset($_POST['color_data']) ? wp_unslash($_POST['color_data']) : null );
   $sizes  = sanitize_text_field( wp_unslash(bumblebee_required_field('sizes','Sizes')) );
   $vendor_data = bumblebee_parse_vendors( isset($_POST['vendor_data']) ? wp_unslash($_POST['vendor_data']) : null );
-  $prod   = sanitize_text_field( wp_unslash(bumblebee_required_field('production','Production')) );
+  $prod_raw = isset($_POST['production']) ? wp_unslash($_POST['production']) : [];
+  if (!is_array($prod_raw)) $prod_raw = [$prod_raw];
+  $prod_options = bumblebee_production_options();
+  $prod = array_values(array_unique(array_filter(array_map(function($method) use ($prod_options) {
+    $method = sanitize_text_field((string) $method);
+    return in_array($method, $prod_options, true) ? $method : '';
+  }, $prod_raw), 'strlen')));
+  if (!$prod) wp_send_json(['success'=>false,'message'=>'Choose at least one Production method.']);
+  $prod = implode(', ', $prod);
   $print_raw = '';
   $special = isset($_POST['special_instructions']) ? sanitize_textarea_field(wp_unslash($_POST['special_instructions'])) : '';
   $art_ids = [];
