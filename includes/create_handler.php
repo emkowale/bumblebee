@@ -1,7 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-require_once __DIR__.'/create/scrubs.php';
 require_once __DIR__.'/create_handler/validate.php';
 require_once __DIR__.'/create_handler/art_meta.php';
 require_once __DIR__.'/create_handler/product.php';

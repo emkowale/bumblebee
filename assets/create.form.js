@@ -91,50 +91,16 @@
   }
 
   function isFulfillProduction(){
-    return ($('#bb_production').val() || '').trim().toLowerCase() === 'fulfill';
+    return ($('#bb_production').val() || '').split(',').some(function(method){ return method.trim().toLowerCase() === 'fulfill'; });
   }
 
-  function scrubsEnabled(){
-    return ($('input[name="bb_scrubs"]:checked').val() || 'no') === 'yes';
-  }
-
-  function syncScrubCard(){
-    const enabled = scrubsEnabled();
-    const $wrap = $('[data-bb-scrubs]');
-    const $card = $('[data-bb-scrubs-card]');
-    const $selects = $('[data-bb-scrub-select]');
-
-    $wrap.toggleClass('is-active', enabled);
-    $card.attr('aria-hidden', enabled ? 'false' : 'true');
-    $selects.prop('disabled', !enabled);
-
-    if (!enabled) {
-      $selects.each(function(){
-        clearInline($(this));
-      });
-    }
-  }
-
-  function validateScrubs(){
-    if (!scrubsEnabled()) return true;
-
-    let ok = true;
-    $('[data-bb-scrub-select]').each(function(){
-      const $select = $(this);
-      const value = ($select.val() || '').trim();
-      if (value !== '') {
-        clearInline($select);
-        return;
-      }
-
-      const $field = $select.closest('.bb-scrubs__field');
-      const label = ($field.find('label').first().text() || 'This field').trim();
-      show($select, BumblebeeCreate.required.scrubfield.replace('%s', label));
-      ok = false;
-      return false;
-    });
-
-    return ok;
+  function syncProductionMethods(menu){
+    if (!menu) return;
+    var selected = Array.prototype.map.call(menu.querySelectorAll('[data-bb-production-option]:checked'), function(input){ return input.value; });
+    menu.querySelector('[data-bb-production-value]').value = selected.join(', ');
+    menu.querySelector('summary').textContent = selected.join(', ') || 'None selected';
+    clearInline($('#bb_production'));
+    $(document).trigger('bb:production:change');
   }
 
   function renderColorRows(count){
@@ -297,18 +263,15 @@
     return ok;
   }
 
-  $('#bb_price,#bb_title,#bb_color_count,#bb_production,#bb_special_instructions').on('input change', function(){
+  $('#bb_price,#bb_title,#bb_color_count,#bb_special_instructions').on('input change', function(){
     clearInline($(this));
     if(this.id==='bb_price') requirePrice();
   });
   $(document).on('change', '.bb-size-checkbox', function(){
     validateSizes();
   });
-  $(document).on('change', 'input[name="bb_scrubs"]', function(){
-    syncScrubCard();
-  });
-  $(document).on('change', '[data-bb-scrub-select]', function(){
-    clearInline($(this));
+  $(document).on('change', '[data-bb-production-option]', function(){
+    syncProductionMethods(this.closest('[data-bb-production]'));
   });
   $(document).on('input change', '.bb-color-name', function(){ clearInline($(this)); });
   $(document).on('input change', '.bb-vendor-name, .bb-vendor-item', function(){ clearInline($(this)); });
@@ -323,7 +286,7 @@
     if(!isNaN(existing) && existing>0) renderColorRows(existing);
     renderVendorRows();
     fetchHubVendors();
-    syncScrubCard();
+    syncProductionMethods(document.querySelector('[data-bb-production]'));
   });
 
   $('#bb_create_btn').on('click', function(e){
@@ -332,7 +295,6 @@
 
     if(!requirePrice() ||
        !requireVal('#bb_title',BumblebeeCreate.required.title) ||
-       !validateScrubs() ||
        !validateColors() ||
        !validateSizes() ||
        !validateVendors() ||
@@ -348,17 +310,11 @@
     fd.append('nonce',BumblebeeCreate.nonce);
     fd.append('title',$('#bb_title').val().trim());
     fd.append('price',$('#bb_price').val() || '');
-    fd.append('scrubs', $('input[name="bb_scrubs"]:checked').val() || 'no');
-    $('[data-bb-scrub-select]').each(function(){
-      const id = $(this).attr('id') || '';
-      if (!id) return;
-      fd.append(id.replace(/^bb_/, ''), $(this).val() || '');
-    });
     fd.append('tax_status',$('input[name="bb_taxable"]:checked').val() || 'taxable');
     fd.append('color_data', JSON.stringify(collectColorData()));
     fd.append('sizes', selectedSizes().join(','));
     fd.append('vendor_data', JSON.stringify(collectVendorData()));
-    fd.append('production',$('#bb_production').val());
+    $('[data-bb-production-option]:checked').each(function(){ fd.append('production[]', this.value); });
     fd.append('special_instructions', ($('#bb_special_instructions').val() || '').trim());
 
 

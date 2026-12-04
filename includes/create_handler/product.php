@@ -64,9 +64,6 @@ function bumblebee_build_product(array $req): array {
   $product->update_meta_data('Production', $req['production']);
   $product->update_meta_data('Site Slug', $req['site_slug']);
   $product->update_meta_data('Vendor Code', $req['vendor_code']);
-  if (!empty($req['scrubs']) && $req['scrubs'] === 'yes') {
-    $product->update_meta_data('Scrubs', 'Yes');
-  }
   if (!empty($req['special_instructions'])) {
     $product->update_meta_data('Special Instructions', $req['special_instructions']);
   }
@@ -74,9 +71,6 @@ function bumblebee_build_product(array $req): array {
   $image_url = $featured_id ? wp_get_attachment_url($featured_id) : ($req['image_url'] ?? '');
 
   $has_colors = !empty($req['has_colors']);
-  $scrub_attributes = !empty($req['scrub_attributes']) && is_array($req['scrub_attributes'])
-    ? $req['scrub_attributes']
-    : [];
   $attributes=[];
   if($has_colors && !empty($req['color_opts'])){
     $a=new WC_Product_Attribute();
@@ -93,20 +87,6 @@ function bumblebee_build_product(array $req): array {
     $a->set_visible(true);
     $a->set_variation(true);
     $attributes['size']=$a;
-  }
-  foreach ($scrub_attributes as $field_key => $scrub_attribute) {
-    $label = isset($scrub_attribute['label']) ? sanitize_text_field((string) $scrub_attribute['label']) : '';
-    $options = isset($scrub_attribute['attributes']) && is_array($scrub_attribute['attributes'])
-      ? array_values(array_filter(array_map('sanitize_text_field', $scrub_attribute['attributes'])))
-      : [];
-    if ($label === '' || empty($options)) continue;
-
-    $a = new WC_Product_Attribute();
-    $a->set_name($label);
-    $a->set_options($options);
-    $a->set_visible(true);
-    $a->set_variation(false);
-    $attributes[sanitize_key((string) $field_key)] = $a;
   }
   $product->set_attributes($attributes);
 

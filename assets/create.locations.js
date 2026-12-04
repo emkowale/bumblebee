@@ -5,11 +5,11 @@
   var imageExts = ['png','jpg','jpeg','gif','webp','svg'];
 
   function isFulfillProduction(){
-    return String($('#bb_production').val() || '').trim().toLowerCase() === 'fulfill';
+    return String($('#bb_production').val() || '').split(',').some(function(method){ return method.trim().toLowerCase() === 'fulfill'; });
   }
 
   function isScreenPrintProduction(){
-    return String($('#bb_production').val() || '').trim().toLowerCase() === 'screen print';
+    return String($('#bb_production').val() || '').split(',').some(function(method){ return method.trim().toLowerCase() === 'screen print'; });
   }
 
   function allowedOriginals(){
@@ -276,7 +276,7 @@
   function getChecked(){ return Array.prototype.slice.call(document.querySelectorAll('#bb-print-locations .bb-location-check input.bb-location-checkbox:checked')); }
   function clearErrors(){ $('#bb-print-locations .bb-validation').remove(); $('.bb-location-check').removeClass('bb-missing'); }
   function showValidation(msg){ var host = document.querySelector('#bb-print-locations .bb-section.bb-phase1') || document.getElementById('bb-print-locations'); if(!host) return; var div = document.createElement('div'); div.className='bb-validation'; div.style.cssText='color:#a40000;margin-top:6px;'; div.textContent=msg; host.appendChild(div); }
-  $(document).on('change', '#bb_production', function(){
+  $(document).on('bb:production:change', function(){
     enforceProductionForAll();
     syncPrintLocationVisibility();
   });

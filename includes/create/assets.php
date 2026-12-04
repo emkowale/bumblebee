@@ -37,8 +37,7 @@ function bumblebee_enqueue_create_assets(){
       'sizes'=>'Enter at least one size.',
       'vendorname'=>'Enter a name for Vendor %d.',
       'vendoritem'=>'Enter an item number for Vendor %d.',
-      'production'=>'Choose a Production method.',
-      'scrubfield'=>'Select a value for %s.'
+      'production'=>'Choose a Production method.'
     ]
   ]);
 

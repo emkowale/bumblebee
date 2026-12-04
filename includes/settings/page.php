@@ -151,6 +151,7 @@ function bumblebee_render_settings_page(){
 
       <?php submit_button('Save Settings'); ?>
     </form>
+    <?php bumblebee_render_vendor_connections($approved_vendors); ?>
   </div>
   <?php
 }
