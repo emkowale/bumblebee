@@ -61,8 +61,6 @@ function bumblebee_render_create_page(){
         <div id="bb-vendor-rows"></div>
       </td>
     </tr>
-    <tr><th><label for="bb_price">Price (USD)</label></th><td><input type="number" min="0" step="0.01" id="bb_price" class="regular-text" required /><div class="bb-inline-error" data-for="bb_price"></div></td></tr>
-    <tr><th>Taxable</th><td><label><input type="radio" name="bb_taxable" value="taxable" checked> Yes</label> &nbsp;<label><input type="radio" name="bb_taxable" value="none"> No</label></td></tr>
     <tr>
       <th>
         <label for="bb_sizes">Garment Size(s)</label>
@@ -127,6 +125,8 @@ function bumblebee_render_create_page(){
         <div class="bb-inline-error" data-for="bb_production"></div>
       </td>
     </tr>
+    <tr><th><label for="bb_price">Price (USD)</label></th><td><span class="bb-price-cell"><input type="number" min="0" step="0.01" id="bb_price" class="regular-text" required /><button type="button" class="bb-price-helper" aria-label="Generate price" title="Generate price">?</button></span><div class="bb-inline-error" data-for="bb_price"></div></td></tr>
+    <tr><th>Taxable</th><td><label><input type="radio" name="bb_taxable" value="taxable" checked> Yes</label> &nbsp;<label><input type="radio" name="bb_taxable" value="none"> No</label></td></tr>
     <tr>
       <th><label for="bb_special_instructions">Special Instructions for production</label></th>
       <td>

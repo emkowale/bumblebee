@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.53.17] - 2026-12-16
+
+### Changes
+* chore(release): v1.53.16 (45dbf9d)
+
+
 ## [1.53.16] - 2026-12-04
 
 ### Changes
